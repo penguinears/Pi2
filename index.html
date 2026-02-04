@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Endless Pi Digits</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Endless stream of digits of Pi (π). Scroll and watch pi grow infinitely.">
+<meta name="keywords" content="Pi, π, digits of pi, infinite pi, pi generator">
+<meta name="robots" content="index, follow">
+
+<style>
+body{
+    margin:0;
+    background:#e4e9f2;
+    font-family:Tahoma,Arial,sans-serif;
+    color:#1d2a5b;
+}
+.topbar{
+    background:#3b5998;
+    color:white;
+    padding:10px 14px;
+    font-size:18px;
+    font-weight:bold;
+}
+.container{
+    max-width:900px;
+    margin:20px auto;
+    background:white;
+    border:1px solid #c3cde0;
+    padding:20px;
+}
+h1{
+    font-size:22px;
+    margin-bottom:10px;
+}
+p{
+    font-size:14px;
+    line-height:1.5;
+    border:1px dashed #c3cde0;
+    padding:10px;
+    background:#f7f9fc;
+    min-height:50px;
+}
+#piStream{
+    font-family:monospace;
+    font-size:14px;
+    line-height:1.4;
+    overflow:auto;
+    border:1px solid #c3cde0;
+    padding:10px;
+    background:#f7f9fc;
+    height:400px;
+    white-space:pre-wrap; /* allow wrapping */
+    word-break:break-all; /* wrap long numbers */
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">Pilingo</div>
+
+<div class="container">
+<h1>Welcome to The Infinite Pi Decimal Generator</h1>
+
+<p contenteditable="true">
+<!-- You can type your own introduction or description here -->
+</p>
+
+<p>
+Help Us discover New Pi Numbers by Leaving this page open!We use a mathematical algorithm called a spigot algorithm to generate digits of Pi one by one. We do chunks of around 500 digits at time to optomise it without crashing ur pc or laptop!
+</p>
+
+<div id="piStream">3.</div>
+</div>
+
+<script>
+// Efficient Pi generator using the spigot algorithm
+function* piGenerator(){
+    let q = 1n, r = 0n, t = 1n, k = 1n, n = 3n, l = 3n;
+    while(true){
+        if(4n*q + r - t < n*t){
+            yield n;
+            let nr = 10n*(r - n*t);
+            n = (10n*(3n*q + r))/t - 10n*n;
+            q *= 10n;
+            r = nr;
+        } else {
+            let nr = (2n*q + r)*l;
+            let nn = (q*(7n*k)+2n + r*l)/(t*l);
+            q *= k;
+            t *= l;
+            l += 2n;
+            k += 1n;
+            r = nr;
+            n = nn;
+        }
+    }
+}
+
+const stream = document.getElementById("piStream");
+const gen = piGenerator();
+gen.next(); // skip initial 3
+
+// Append digits in chunks for better performance
+function appendDigits(){
+    let chunk = '';
+    for(let i=0; i<500; i++){ // append 500 digits at a time
+        chunk += gen.next().value.toString();
+    }
+    stream.textContent += chunk;
+    stream.scrollTop = stream.scrollHeight; // scroll vertically
+    requestAnimationFrame(appendDigits); // continue endlessly
+}
+
+appendDigits();
+</script>
+
+</body>
+</html>
+
+
